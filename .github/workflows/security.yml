@@ -1,0 +1,107 @@
+name: Security S27 (teste + OWASP ZAP)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths-ignore: [ "docs/**", "README.md" ]
+  workflow_dispatch:
+    inputs:
+      api_scan:
+        description: "Ruleaza si scanarea API din OpenAPI (trimite cate un request la fiecare endpoint)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1) Live coding (Cap. 2) + teste de securitate scrise de noi (Cap. 5.6). Trebuie sa fie verzi.
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      HAPIBLE_PASS: ${{ secrets.HAPIBLE_PASS }}
+      HAPIFY_USER: ${{ secrets.HAPIFY_USER }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: Teste (fara bug-urile cunoscute)
+        run: mvn -B test -Dheadless=true -Dselenide.headless=true
+      - name: Rezultate
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: target/surefire-reports/
+
+  # 2) Bug-urile cunoscute: pica intentionat (dovada bug-ului), fara sa blocheze workflow-ul.
+  known-bugs:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      HAPIBLE_PASS: ${{ secrets.HAPIBLE_PASS }}
+      HAPIFY_USER: ${{ secrets.HAPIFY_USER }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: Teste known-bugs
+        run: mvn -B test -Dgroups=known-bugs -DexcludedGroups=none
+
+  # 3) OWASP ZAP baseline: spider 1 minut + scanare PASIVA (fara atacuri) pe pagina de login hapifyMe.
+  zap-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZAP baseline - hapifyMe UI
+        run: |
+          mkdir -p zap-out && chmod 777 zap-out
+          cp .zap/rules.tsv zap-out/rules.tsv
+          docker run --rm -v "$PWD/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t https://apps.qualiadept.eu/hapifyme/login_register.php -m 1 \
+            -c rules.tsv -g gen.conf -r report.html -J report.json -w report.md -I
+      - name: Rezumat
+        if: always()
+        run: python3 .zap/summary.py zap-out/report.json "baseline hapifyMe UI" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zap-baseline-hapifyme
+          path: zap-out/
+
+  # 4) OWASP ZAP API scan in safe mode (-S: fara scanare activa), doar la cerere (Run workflow).
+  zap-api:
+    if: github.event_name == 'workflow_dispatch' && inputs.api_scan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: hapifyme-api
+            spec: https://apps.qualiadept.eu/hapifyme/api/v1/docs/openapi.json
+          - name: hapible-api
+            spec: https://apps.qualiadept.eu/hapible/api-docs/Hapible_API_OpenAPI3.yaml
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZAP API scan (safe mode) - ${{ matrix.name }}
+        run: |
+          mkdir -p zap-out && chmod 777 zap-out
+          cp .zap/rules.tsv zap-out/rules.tsv
+          docker run --rm -v "$PWD/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -S -f openapi -t ${{ matrix.spec }} \
+            -c rules.tsv -g gen.conf -r report.html -J report.json -w report.md -I
+      - name: Rezumat
+        if: always()
+        run: python3 .zap/summary.py zap-out/report.json "${{ matrix.name }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zap-${{ matrix.name }}
+          path: zap-out/
