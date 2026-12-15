@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+zap-out/
+.env
+cont_*.txt
