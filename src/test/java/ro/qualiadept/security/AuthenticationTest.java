@@ -55,7 +55,9 @@ public class AuthenticationTest extends SecurityBase {
                     .body(Map.of("log_email", email, "log_password", "Gresit123"))
                     .post("/auth/login").statusCode();
         }
-        Assert.assertEquals(lastStatus, 429, "dupa 10 incercari gresite serverul ar trebui sa franeze");
+        // Din GitHub Actions, a 10-a incercare poate primi 200 cu pagina anti-bot a HOSTINGULUI
+        // ("One moment, please..."): e protectia serverului, nu a aplicatiei. Aplicatia ar trebui sa raspunda 429.
+        Assert.assertEquals(lastStatus, 429, "dupa 10 incercari gresite aplicatia ar trebui sa raspunda 429");
     }
 
     private String loginMessage(String email) {
