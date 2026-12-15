@@ -32,6 +32,14 @@ jobs:
       context: hapifyme
       maxDuration: 1                        # minute
 
+  # Spider-ul gaseste doar ce e legat prin linkuri. Calea API-ului (din documentatie)
+  # nu e legata din pagina de login, asa ca o adaugam explicit ca punct de pornire.
+  - type: spider
+    parameters:
+      context: hapifyme
+      url: https://apps.qualiadept.eu/hapifyme/api/
+      maxDuration: 1
+
   - type: passiveScan-wait
     parameters:
       maxDuration: 5
