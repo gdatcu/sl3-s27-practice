@@ -55,6 +55,21 @@ jobs:
       - name: Teste known-bugs
         run: mvn -B test -Dgroups=known-bugs -DexcludedGroups=none
 
+  # 2b) Injectie (SQL, XSS): rezultatul depinde de protectia hostingului din fata aplicatiei,
+  #     care poate refuza conexiunea de la IP-urile GitHub. Informativ, nu blocheaza workflow-ul.
+  injection:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: Teste injection
+        run: mvn -B test -Dgroups=injection -DexcludedGroups=none
+
   # 3) OWASP ZAP baseline: spider 1 minut + scanare PASIVA (fara atacuri) pe pagina de login hapifyMe.
   zap-baseline:
     runs-on: ubuntu-latest
@@ -69,7 +84,7 @@ jobs:
             -c rules.tsv -g gen.conf -r report.html -J report.json -w report.md -I
       - name: Rezumat
         if: always()
-        run: python3 .zap/summary.py zap-out/report.json "baseline hapifyMe UI" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .zap/summary.py zap-out/report.json "baseline hapifyMe UI" https://apps.qualiadept.eu/hapifyme/ >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
