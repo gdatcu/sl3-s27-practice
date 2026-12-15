@@ -19,6 +19,11 @@ Proiect folosit în **Curs 27 – Material auxiliar**: Capitolul 2 (live coding)
 | `injection` | ✅ 7 teste (job separat: protecția hostingului poate refuza conexiunile după prea multe request-uri suspecte) |
 | `zap-baseline` | ✅ plan pasiv limitat la `/hapifyme/` (0 adrese în afara scope-ului): 19 tipuri de alerte, 0 High |
 
+## Cheatsheet
+
+- 🌍 **Online (pentru cursanți):** https://gdatcu.github.io/sl3-s27-practice/
+- Markdown: [docs/CHEATSHEET.md](docs/CHEATSHEET.md)
+
 ## Rulare locală
 
 ```bash
