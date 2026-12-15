@@ -1,0 +1,2 @@
+# Reguli ZAP pentru Curs 27 (format: ID<TAB>ACTIUNE<TAB>(nume) - actiune = IGNORE, INFO, WARN sau FAIL)
+# Fisier complet cu toate regulile: artifactul gen.conf din fiecare run.
