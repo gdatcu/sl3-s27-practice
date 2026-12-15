@@ -1,0 +1,53 @@
+# Plan ZAP (Automation Framework) pentru Curs 27, 5.4: scanare PASIVA, limitata la /hapifyme/.
+# De ce nu zap-baseline.py simplu: spider-ul lui a urmat linkurile catre tot domeniul
+# apps.qualiadept.eu (759 de adrese, inclusiv alte aplicatii). Aici scope-ul e fixat de context.
+# Rulare: docker run --rm -v "$PWD/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+#           zap.sh -cmd -autorun /zap/wrk/plan.yaml
+env:
+  contexts:
+    - name: hapifyme
+      urls:
+        - https://apps.qualiadept.eu/hapifyme/login_register.php
+      includePaths:
+        - "https://apps.qualiadept.eu/hapifyme/.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+    rules:                                  # triajul din 5.5: reguli informative, fara impact
+      - id: 10049                           # Non-Storable Content (login-ul NU trebuie pus in cache)
+        threshold: "off"
+      - id: 10112                           # Session Management Response Identified
+        threshold: "off"
+      - id: 10109                           # Modern Web Application
+        threshold: "off"
+
+  - type: spider
+    parameters:
+      context: hapifyme
+      maxDuration: 1                        # minute
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: report.html
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: report.json
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: report.md
