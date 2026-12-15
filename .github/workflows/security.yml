@@ -70,21 +70,28 @@ jobs:
       - name: Teste injection
         run: mvn -B test -Dgroups=injection -DexcludedGroups=none
 
-  # 3) OWASP ZAP baseline: spider 1 minut + scanare PASIVA (fara atacuri) pe pagina de login hapifyMe.
+  # 3) OWASP ZAP: spider 1 minut + scanare PASIVA (fara atacuri), limitata la /hapifyme/ (plan cu context).
   zap-baseline:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: ZAP baseline - hapifyMe UI
+      - name: ZAP plan (pasiv) - hapifyMe
         run: |
           mkdir -p zap-out && chmod 777 zap-out
-          cp .zap/rules.tsv zap-out/rules.tsv
+          cp .zap/hapifyme-plan.yaml zap-out/plan.yaml
+          set +e
           docker run --rm -v "$PWD/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py -t https://apps.qualiadept.eu/hapifyme/login_register.php -m 1 \
-            -c rules.tsv -g gen.conf -r report.html -J report.json -w report.md -I
+            zap.sh -cmd -autorun /zap/wrk/plan.yaml
+          rc=$?
+          echo "ZAP exit code: $rc"
+          [ "$rc" -le 2 ]
       - name: Rezumat
         if: always()
-        run: python3 .zap/summary.py zap-out/report.json "baseline hapifyMe UI" https://apps.qualiadept.eu/hapifyme/ >> "$GITHUB_STEP_SUMMARY"
+        run: python3 .zap/summary.py zap-out/report.json "pasiv hapifyMe" https://apps.qualiadept.eu/hapifyme/ >> "$GITHUB_STEP_SUMMARY"
+      - name: Cate adrese au fost scanate, in afara scope-ului
+        if: always()
+        run: |
+          python3 -c "import json;d=json.load(open('zap-out/report.json'));u={i['uri'] for s in d['site'] for a in s['alerts'] for i in a['instances']};o=[x for x in u if not x.startswith('https://apps.qualiadept.eu/hapifyme/')];print('URI cu alerte:',len(u),'| in afara /hapifyme/:',len(o));[print(' ',x) for x in sorted(o)[:20]]"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
