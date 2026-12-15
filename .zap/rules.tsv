@@ -1,2 +1,14 @@
 # Reguli ZAP pentru Curs 27 (format: ID<TAB>ACTIUNE<TAB>(nume) - actiune = IGNORE, INFO, WARN sau FAIL)
-# Fisier complet cu toate regulile: artifactul gen.conf din fiecare run.
+# Fisier complet cu toate regulile: gen.conf din artifactul fiecarui run.
+#
+# 1) Scope: spider-ul porneste de la pagina de login, dar urmeaza linkurile catre tot domeniul
+#    (alte aplicatii de pe apps.qualiadept.eu). Raportam DOAR ce e sub /hapifyme/.
+*	OUTOFSCOPE	^https://apps\.qualiadept\.eu/(?!hapifyme/).*
+#
+# 2) Triaj (Curs 27, 5.5):
+10049	IGNORE	(Non-Storable Content - informativ: login-ul NU trebuie pus in cache, e corect)
+10112	IGNORE	(Session Management Response Identified - informativ, nu e o problema)
+10109	IGNORE	(Modern Web Application - informativ)
+#
+# 3) Ce nu are voie sa revina dupa reparare: FAIL (pipeline-ul pica)
+10033	WARN	(Directory Browsing - de trecut pe FAIL dupa ce se dezactiveaza listarea pe server)
