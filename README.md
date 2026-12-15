@@ -8,7 +8,16 @@ Proiect folosit în **Curs 27 – Material auxiliar**: Capitolul 2 (live coding)
 | Live coding 2: login negativ cu Selenium „raw” și cu Selenide | `QuickLoginTest.java`, `QuickLoginSelenideTest.java` |
 | Teste de securitate (OWASP Top 10:2025) | `src/test/java/ro/qualiadept/security/` |
 | Reguli ZAP + rezumatul raportului | `.zap/rules.tsv`, `.zap/summary.py` |
-| CI: teste, bug-uri cunoscute, ZAP baseline, ZAP API scan | `.github/workflows/security.yml` |
+| CI: teste, bug-uri cunoscute, injecție, ZAP baseline, ZAP API scan (la cerere) | `.github/workflows/security.yml` |
+
+## Rezultate (GitHub Actions, 15 decembrie 2026)
+
+| Job | Rezultat |
+|---|---|
+| `tests` | ✅ 21 de teste |
+| `known-bugs` | ❌ 9 bug-uri reale pe hapifyMe (pică intenționat), 1 test sărit fără `HAPIFY_USER` |
+| `injection` | ✅ 7 teste (job separat: protecția hostingului poate refuza conexiunile după prea multe request-uri suspecte) |
+| `zap-baseline` | ✅ 0 FAIL, 17 tipuri de alerte WARN pe hapifyMe |
 
 ## Rulare locală
 
@@ -18,6 +27,9 @@ mvn clean test
 
 # doar bug-urile cunoscute (pică intenționat)
 mvn test -Dgroups=known-bugs -DexcludedGroups=none
+
+# doar testele de injecție
+mvn test -Dgroups=injection -DexcludedGroups=none
 ```
 
 Variabile de mediu (GitHub Secrets în CI, **niciodată în cod**):
