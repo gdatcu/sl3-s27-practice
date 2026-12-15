@@ -75,6 +75,12 @@
                          cu: mvn test -Dgroups=known-bugs -DexcludedGroups=none -->
                     <excludedGroups>${excludedGroups}</excludedGroups>
                     <groups>${groups}</groups>
+                    <properties>
+                        <property>
+                            <name>listener</name>
+                            <value>ro.qualiadept.security.RetryOnConnectionRefused</value>
+                        </property>
+                    </properties>
                     <argLine>-Djava.net.preferIPv4Stack=true -Dfile.encoding=UTF-8</argLine>
                 </configuration>
             </plugin>
