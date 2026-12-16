@@ -36,6 +36,7 @@ Versiunea HTML (cu butoane de copiere): https://gdatcu.github.io/sl3-s27-practic
 
 | Comandă | Ce face | Unde |
 |---|---|---|
+| `git clone https://github.com/gdatcu/sl3-s27-practice.git && cd sl3-s27-practice` | Primul pas: toate comenzile ZAP se rulează din rădăcina acestui repo (aici e `.zap/hapifyme-plan.yaml`). Fără Git: Code → Download ZIP pe GitHub, apoi deschizi terminalul în folderul dezarhivat. | 5.4 |
 | `docker pull ghcr.io/zaproxy/zaproxy:stable` | Descarcă imaginea ZAP stabilă (2.17.1 la data cursului). | 5.4 |
 | `mkdir -p zap-out && cp .zap/hapifyme-plan.yaml zap-out/plan.yaml` | Pregătește folderul de lucru montat în container (`/zap/wrk`). | 5.4 |
 | `docker run --rm -v "$(pwd)/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable zap.sh -cmd -autorun /zap/wrk/plan.yaml` | Scanare pasivă cu plan: scope fix pe `/hapifyme/`. Varianta pentru serverul comun. | 5.4 |
@@ -43,7 +44,7 @@ Versiunea HTML (cu butoane de copiere): https://gdatcu.github.io/sl3-s27-practic
 | `docker run --rm -v "$(pwd)/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3000 -m 1 -r report.html -J report.json -I` | Baseline pe Juice Shop. `zap-baseline.py` urmează linkurile și în afara țintei: folosește-l doar local. | 5.4, 5.9 |
 | `docker run --rm -v "$(pwd)/zap-out:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable zap-full-scan.py -t http://host.docker.internal:3000 -r full.html` | Scanare ACTIVĂ (atacuri reale). Doar pe Juice Shop, niciodată pe serverul comun. | 5.4, 5.7 |
 
-> Pe Windows, în Git Bash, pune `MSYS_NO_PATHCONV=1` în fața lui `docker run`. În PowerShell folosește `${PWD}\zap-out` în loc de `$(pwd)/zap-out`.
+> Docker Desktop trebuie să fie pornit (instalarea e în Sesiunea 25). Rapoartele apar în `sl3-s27-practice/zap-out/`. Pe Windows, în Git Bash, pune `MSYS_NO_PATHCONV=1` în fața lui `docker run`. În PowerShell folosește `${PWD}\zap-out` în loc de `$(pwd)/zap-out` și `copy .zap\hapifyme-plan.yaml zap-out\plan.yaml` în loc de `cp`.
 
 ## C.4 ZAP: opțiuni și coduri de ieșire
 
